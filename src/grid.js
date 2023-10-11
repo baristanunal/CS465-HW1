@@ -103,6 +103,7 @@ gl.drawArrays(gl.LINES, 0, diagonalPositions.length / 2);
 // ... (previous code)
 
 isMouseDown = false;
+var cellState = new Array(30).fill(null).map(() => new Array(30).fill(false));
 
 canvas.addEventListener("mousedown", onMouseDown);
 canvas.addEventListener("mouseup", onMouseUp);
@@ -125,35 +126,47 @@ function onMouseMove(event) {
     const rect = canvas.getBoundingClientRect();
     const mouseX = event.clientX - rect.left;
     const mouseY = event.clientY - rect.top;
-
     
-
     const cellSize = canvas.width / 30;
     
     const col = Math.floor(mouseX / cellSize);
     const row = Math.floor(mouseY / cellSize);
-    
-    console.log(col, row);
-    
-    // Calculate the center point of the clicked cell
-    const cellCenterX = col * cellSize + cellSize / 2;
-    const cellCenterY = row * cellSize + cellSize / 2;
-    
 
-    // // Clear the canvas to white
-    // gl.clear(gl.COLOR_BUFFER_BIT);
-    
-    // // Set the drawing color to black
-    // gl.uniform4f(gl.getUniformLocation(program, "u_color"), 0.0, 0.0, 0.0, 1.0);
-    
-    // // Draw a filled rectangle at the center of the clicked cell
-    // gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-    //     cellCenterX - cellSize / 4, cellCenterY - cellSize / 4,
-    //     cellCenterX + cellSize / 4, cellCenterY - cellSize / 4,
-    //     cellCenterX - cellSize / 4, cellCenterY + cellSize / 4,
-    //     cellCenterX + cellSize / 4, cellCenterY + cellSize / 4
-    // ]), gl.STATIC_DRAW);
-    // gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-    // gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    console.log("Mouse down at row " + row + ", col " + col);
+
+
+    // Toggle the state of the clicked cell
+    cellState[row][col] = !cellState[row][col];
+    console.log(cellState);
+
+    //Clear the canvas to white
+    //gl.clear(gl.COLOR_BUFFER_BIT);
+
+    //Redraw the cells based on the updated state
+    //drawCells();
+}
+
+function drawCells() {
+    const cellSize = canvas.width / 30;
+    gl.uniform4f(gl.getUniformLocation(program, "u_color"), 0.0, 0.0, 0.0, 1.0);
+
+    for (let row = 0; row < 30; row++) {
+        for (let col = 0; col < 30; col++) {
+            if (cellState[row][col]) {
+
+                const cellCenterX = col * cellSize + cellSize / 2;
+                const cellCenterY = row * cellSize + cellSize / 2;
+
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+                    cellCenterX - cellSize / 4, cellCenterY - cellSize / 4,
+                    cellCenterX + cellSize / 4, cellCenterY - cellSize / 4,
+                    cellCenterX - cellSize / 4, cellCenterY + cellSize / 4,
+                    cellCenterX + cellSize / 4, cellCenterY + cellSize / 4
+                ]), gl.STATIC_DRAW);
+                gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+            }
+        }
+    }
 }
 
