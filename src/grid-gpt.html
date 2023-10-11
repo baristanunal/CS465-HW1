@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Isosceles Right Triangles Grid</title>
+    <title>Squares and Diagonals</title>
     <style>
         body {
             margin: 0;
@@ -27,21 +27,8 @@
         // Fragment shader program
         const fsSource = `
             precision mediump float;
-            uniform vec2 u_resolution;
             void main(void) {
-                vec2 st = gl_FragCoord.xy / u_resolution;
-                float gridStep = 1.0 / 30.0; // Grid step size
-                
-                // Calculate the color of the edges
-                vec3 edgeColor = vec3(0.0, 0.0, 0.0);
-                vec2 gridCoords = floor(st / gridStep);
-                vec2 delta = abs(mod(st, gridStep) - gridStep / 2.0);
-                float edge = max(delta.x, delta.y);
-                if (edge < 0.01) {
-                    gl_FragColor = vec4(edgeColor, 1.0);
-                } else {
-                    gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0); // White background
-                }
+                gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); // Black color
             }
         `;
 
@@ -68,58 +55,93 @@
         gl.linkProgram(shaderProgram);
         gl.useProgram(shaderProgram);
 
-        // Set up vertex buffer
+        // Set up vertex buffer for squares        
         const positions = [];
         for (let i = 0; i < 30; i++) {
             for (let j = 0; j < 30; j++) {
                 // Calculate the positions of the four vertices of each square
                 const x0 = (i - 15) * 2.0 / 30;
                 const y0 = (j - 15) * 2.0 / 30;
+                
                 const x1 = x0 + 2.0 / 30;
-                const y1 = y0;
-                const x2 = x0;
-                const y2 = y0 + 2.0 / 30;
-                const x3 = x0 + 2.0 / 30;
-                const y3 = y0 + 2.0 / 30;
+                const y1 = y0 + 2.0 / 30;
+                                       
 
                 // Add vertices to create the edges
+                
+                //bottom edge
                 positions.push(x0, y0);
+                positions.push(x1, y0);
+
+                //left edge
+                positions.push(x0, y0);
+                positions.push(x0, y1);
+
+                //right edge
+                positions.push(x1, y0);
                 positions.push(x1, y1);
 
+                //top edge
+                positions.push(x0, y1);
                 positions.push(x1, y1);
-                positions.push(x2, y2);
 
-                positions.push(x2, y2);
-                positions.push(x3, y3);
-
-                // Add vertices to create the diagonals
-                positions.push(x0, y0);
-                positions.push(x3, y3);
             }
         }
 
-        const positionBuffer = gl.createBuffer();
-        gl.bindBuffer(gl.ARRAY_BUFFER, positionBuffer);
+        // ... (your square vertex positions)
+
+        const squarePositionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, squarePositionBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+
+        // Set up vertex buffer for diagonals
+        const diagonalPositions = [];
+        for (let i = 0; i < 30; i++) {
+            for (let j = 0; j < 30; j++) {
+                // Calculate the positions of the four vertices of each square
+                const x0 = (i - 15) * 2.0 / 30;
+                const y0 = (j - 15) * 2.0 / 30;
+                
+                const x1 = x0 + 2.0 / 30;
+                const y1 = y0 + 2.0 / 30;
+                
+                // Add vertices to create the diagonals
+                diagonalPositions.push(x0, y0);
+                diagonalPositions.push(x1, y1);
+
+                diagonalPositions.push(x0, y1);
+                diagonalPositions.push(x1, y0);
+                
+            }
+        }
+        
+        // ... (your diagonal vertex positions)
+
+        const diagonalPositionBuffer = gl.createBuffer();
+        gl.bindBuffer(gl.ARRAY_BUFFER, diagonalPositionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(diagonalPositions), gl.STATIC_DRAW);
 
         // Get the attribute location and enable it
         const positionLocation = gl.getAttribLocation(shaderProgram, "a_position");
         gl.enableVertexAttribArray(positionLocation);
-        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 
         // Set the canvas size and clear it
-        canvas.width = 600;
-        canvas.height = 600;
+        canvas.width = 1024;
+        canvas.height = 1024;
         gl.viewport(0, 0, canvas.width, canvas.height);
         gl.clearColor(1.0, 1.0, 1.0, 1.0);
         gl.clear(gl.COLOR_BUFFER_BIT);
 
-        // Pass the canvas resolution to the shader
-        const resolutionLocation = gl.getUniformLocation(shaderProgram, "u_resolution");
-        gl.uniform2f(resolutionLocation, canvas.width, canvas.height);
-
-        // Draw the triangles
+        // Draw the squares
+        gl.bindBuffer(gl.ARRAY_BUFFER, squarePositionBuffer);
+        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
         gl.drawArrays(gl.LINES, 0, positions.length / 2);
+
+        // Draw the diagonals
+        gl.bindBuffer(gl.ARRAY_BUFFER, diagonalPositionBuffer);
+        gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+        gl.drawArrays(gl.LINES, 0, diagonalPositions.length / 2);
     </script>
 </body>
 </html>
+
