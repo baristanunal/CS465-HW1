@@ -16,6 +16,14 @@ window.onload = function init(){
 var program = initShaders( gl, "vertex-shader", "fragment-shader" );
 gl.useProgram( program ); 
 
+// Set the canvas size and clear it
+canvas.width = 900;
+canvas.height = 900;
+
+gl.viewport(0, 0, canvas.width, canvas.height);
+gl.clearColor(1.0, 1.0, 1.0, 1.0);
+gl.clear(gl.COLOR_BUFFER_BIT);
+
 // Set up vertex buffer for squares
 const positions = [];
 for (let i = 0; i < 30; i++) {
@@ -80,13 +88,7 @@ gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(diagonalPositions), gl.STATIC_DR
 const positionLocation = gl.getAttribLocation(program, "a_position");
 gl.enableVertexAttribArray(positionLocation);
 
-// Set the canvas size and clear it
-canvas.width = 1024;
-canvas.height = 1024;
 
-gl.viewport(0, 0, canvas.width, canvas.height);
-gl.clearColor(1.0, 1.0, 1.0, 1.0);
-gl.clear(gl.COLOR_BUFFER_BIT);
 
 // Draw the squares
 gl.bindBuffer(gl.ARRAY_BUFFER, squarePositionBuffer);
@@ -97,4 +99,61 @@ gl.drawArrays(gl.LINES, 0, positions.length / 2);
 gl.bindBuffer(gl.ARRAY_BUFFER, diagonalPositionBuffer);
 gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
 gl.drawArrays(gl.LINES, 0, diagonalPositions.length / 2);
+
+// ... (previous code)
+
+isMouseDown = false;
+
+canvas.addEventListener("mousedown", onMouseDown);
+canvas.addEventListener("mouseup", onMouseUp);
+canvas.addEventListener("mousemove", onMouseMove);
+
+function onMouseDown(event) {
+    isMouseDown = true;
+}
+
+function onMouseUp(event) {
+    isMouseDown = false;
+}
+
+function onMouseMove(event) {
+
+    if (!isMouseDown) {
+        return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
+
+    
+
+    const cellSize = canvas.width / 30;
+    
+    const col = Math.floor(mouseX / cellSize);
+    const row = Math.floor(mouseY / cellSize);
+    
+    console.log(col, row);
+    
+    // Calculate the center point of the clicked cell
+    const cellCenterX = col * cellSize + cellSize / 2;
+    const cellCenterY = row * cellSize + cellSize / 2;
+    
+
+    // // Clear the canvas to white
+    // gl.clear(gl.COLOR_BUFFER_BIT);
+    
+    // // Set the drawing color to black
+    // gl.uniform4f(gl.getUniformLocation(program, "u_color"), 0.0, 0.0, 0.0, 1.0);
+    
+    // // Draw a filled rectangle at the center of the clicked cell
+    // gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    //     cellCenterX - cellSize / 4, cellCenterY - cellSize / 4,
+    //     cellCenterX + cellSize / 4, cellCenterY - cellSize / 4,
+    //     cellCenterX - cellSize / 4, cellCenterY + cellSize / 4,
+    //     cellCenterX + cellSize / 4, cellCenterY + cellSize / 4
+    // ]), gl.STATIC_DRAW);
+    // gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
+    // gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
 
