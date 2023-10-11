@@ -25,7 +25,7 @@ gl.clearColor(1.0, 1.0, 1.0, 1.0);
 gl.clear(gl.COLOR_BUFFER_BIT);
 
 // Set up vertex buffer for squares
-const positions = [];
+const squarePositions = [];
 for (let i = 0; i < 30; i++) {
     for (let j = 0; j < 30; j++) {
 
@@ -39,26 +39,28 @@ for (let i = 0; i < 30; i++) {
         // Add vertices to create the edges
 
         //bottom edge
-        positions.push(x0, y0);
-        positions.push(x1, y0);
+        squarePositions.push(x0, y0);
+        squarePositions.push(x1, y0);
 
         //left edge
-        positions.push(x0, y0);
-        positions.push(x0, y1);
+        squarePositions.push(x0, y0);
+        squarePositions.push(x0, y1);
 
         //right edge
-        positions.push(x1, y0);
-        positions.push(x1, y1);
+        squarePositions.push(x1, y0);
+        squarePositions.push(x1, y1);
 
         //top edge
-        positions.push(x0, y1);
-        positions.push(x1, y1);
+        squarePositions.push(x0, y1);
+        squarePositions.push(x1, y1);
     }
 }
 
 const squarePositionBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, squarePositionBuffer);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(positions), gl.STATIC_DRAW);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(squarePositions), gl.STATIC_DRAW);
+
+console.log( "SQUARE: " + squarePositionBuffer);
 
 // Set up vertex buffer for diagonals
 const diagonalPositions = [];
@@ -84,6 +86,7 @@ const diagonalPositionBuffer = gl.createBuffer();
 gl.bindBuffer(gl.ARRAY_BUFFER, diagonalPositionBuffer);
 gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(diagonalPositions), gl.STATIC_DRAW);
 
+
 // Get the attribute location and enable it
 const positionLocation = gl.getAttribLocation(program, "a_position");
 gl.enableVertexAttribArray(positionLocation);
@@ -93,7 +96,7 @@ gl.enableVertexAttribArray(positionLocation);
 // Draw the squares
 gl.bindBuffer(gl.ARRAY_BUFFER, squarePositionBuffer);
 gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-gl.drawArrays(gl.LINES, 0, positions.length / 2);
+gl.drawArrays(gl.LINES, 0, squarePositions.length / 2);
 
 // Draw the diagonals
 gl.bindBuffer(gl.ARRAY_BUFFER, diagonalPositionBuffer);
@@ -103,7 +106,14 @@ gl.drawArrays(gl.LINES, 0, diagonalPositions.length / 2);
 // ... (previous code)
 
 isMouseDown = false;
-var cellState = new Array(30).fill(null).map(() => new Array(30).fill(false));
+
+var cellState = new Array(30)
+  .fill(null)
+  .map(() =>
+    new Array(30)
+      .fill(null)
+      .map(() => new Array(4).fill(false))
+  );
 
 canvas.addEventListener("mousedown", onMouseDown);
 canvas.addEventListener("mouseup", onMouseUp);
@@ -132,11 +142,31 @@ function onMouseMove(event) {
     const col = Math.floor(mouseX / cellSize);
     const row = Math.floor(mouseY / cellSize);
 
-    console.log("Mouse down at row " + row + ", col " + col);
+    // Calculate the relative position within the square (values between 0 and 1)
+    const relativeX = (mouseX - col * cellSize) / cellSize;
+    const relativeY = (mouseY - row * cellSize) / cellSize;
 
+    let triangle = 0; // 0: left, 1: top, 2: bottom, 3: right
+
+    // Determine the triangle based on relative position
+    if (relativeY < relativeX) {
+        if (relativeX + relativeY < 1) {
+            triangle = 1; // top
+        } else {
+            triangle = 3; // right
+        }
+    } else {
+        if (relativeX + relativeY < 1) {
+            triangle = 0; // left
+        } else {
+            triangle = 2; // bottom
+        }
+    }
+
+    console.log(`Mouse is in the ${triangle} triangle of square [${row}, ${col}].`);
 
     // Toggle the state of the clicked cell
-    cellState[row][col] = !cellState[row][col];
+    cellState[row][col][triangle] = !cellState[row][col][triangle];
     console.log(cellState);
 
     //Clear the canvas to white
