@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Squares and Diagonals</title>
+    <style>
+        body {
+            margin: 0;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="canvas"></canvas>
+
+    <script id="vertex-shader" type="x-shader/x-vertex">
+        attribute vec4 v_color; // Pass color to the fragment shader
+        attribute vec4 v_position; // Pass position to the fragment shader
+
+        varying vec4 f_color; // Pass color to the fragment shader
+
+        void main(void) {
+            gl_Position = v_position;
+            f_color = v_color; // Pass color to the fragment shader
+        }
+    </script>
+
+    <script id="fragment-shader" type="x-shader/x-fragment">
+        precision mediump float;
+        varying vec4 f_color; // Receive color from the vertex shader
+
+        void main(void) {
+            gl_FragColor = f_color; // Set the fragment color using the received color            
+        }
+    </script>
+
+    <script type="text/javascript" src="../Common/webgl-utils.js"></script>
+    <script type="text/javascript" src="../Common/initShaders.js"></script>
+    <script type="text/javascript" src="../Common/MV.js"></script>
+    <script type="text/javascript" src="grid-tri.js"></script>
+
+</body>
+</html>

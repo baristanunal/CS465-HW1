@@ -64,8 +64,6 @@ window.onload = function init() {
     gl.STATIC_DRAW
   );
 
-  console.log("SQUARE: " + squarePositionBuffer);
-
   // Set up vertex buffer for diagonals
   const diagonalPositions = [];
   for (let i = 0; i < 30; i++) {
@@ -98,17 +96,8 @@ window.onload = function init() {
   const positionLocation = gl.getAttribLocation(program, "a_position");
   gl.enableVertexAttribArray(positionLocation);
 
-  // Draw the squares
-  gl.bindBuffer(gl.ARRAY_BUFFER, squarePositionBuffer);
-  gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.LINES, 0, squarePositions.length / 2);
-
-  // Draw the diagonals
-  gl.bindBuffer(gl.ARRAY_BUFFER, diagonalPositionBuffer);
-  gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-  gl.drawArrays(gl.LINES, 0, diagonalPositions.length / 2);
-
-  // ... (previous code)
+  //Draw the squares and diagonals
+  redrawGrid();
 
   isMouseDown = false;
 
@@ -118,6 +107,18 @@ window.onload = function init() {
 
   const filledTrianglesVertices = [];
   const filledTrianglesColors = [];
+
+  // Initialize the buffer with a reasonable initial size
+  const maxVertices = 30000; // You can adjust this value based on your needs
+  const filledTriangleBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, filledTriangleBuffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array(maxVertices),
+    gl.DYNAMIC_DRAW
+  );
+
+
 
   canvas.addEventListener("mousedown", onMouseDown);
   canvas.addEventListener("mouseup", onMouseUp);
@@ -131,11 +132,7 @@ window.onload = function init() {
     isMouseDown = false;
   }
 
-  function onMouseMove(event) {
-    if (!isMouseDown) {
-      return;
-    }
-
+  function findTriangle(event) {
     const rect = canvas.getBoundingClientRect();
     const mouseX = event.clientX - rect.left;
     const mouseY = event.clientY - rect.top;
@@ -166,44 +163,61 @@ window.onload = function init() {
       }
     }
 
+    return { triangle, row, col };
+  }
+
+  function onMouseMove(event) {
+    if (!isMouseDown) {
+      return;
+    }
+
+    const { triangle, row, col } = findTriangle(event);
+    const cellSize = canvas.width / 30;
+
     console.log(
       `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
     );
 
     // Toggle the state of the clicked cell
-    cellState[row][col][triangle] = true;
-    console.log(cellState);
+    if (cellState[row][col][triangle]) {
+      return;
+    } else {
+      cellState[row][col][triangle] = true;
+      console.log(cellState);
+    }
+
     // Calculate the vertices for the filled triangle
     const x0 = col * cellSize;
     const y0 = row * cellSize;
+
     const x1 = x0 + cellSize;
-    const y1 = y0;
-    const x2 = x0;
-    const y2 = y0 + cellSize;
+    const y1 = y0 + cellSize;
+
+    const x2 = x0 + cellSize / 2;
+    const y2 = y0 + cellSize / 2;
 
     if (triangle === 0) {
-      filledTrianglesVertices.push(x0, y0, x1, y1, x2, y2);
+      filledTrianglesVertices.push(x0, y0, x2, y2, x0, y1);
     } else if (triangle === 1) {
-      filledTrianglesVertices.push(x0, y0, x1, y1, x2, y2);
+      filledTrianglesVertices.push(x0, y0, x2, y2, x1, y1);
     } else if (triangle === 2) {
-      filledTrianglesVertices.push(x0, y0, x1, y1, x2, y2);
+      filledTrianglesVertices.push(x0, y0, x2, y2, x1, y0);
     } else if (triangle === 3) {
-      filledTrianglesVertices.push(x0, y0, x1, y1, x2, y2);
+      filledTrianglesVertices.push(x1, y0, x2, y2, x1, y1);
     }
+
+    console.log("Filled Triangle Vertices: ", filledTrianglesVertices);
 
     const black = [0.0, 0.0, 0.0];
 
     // Add the color to the filled triangle colors array
-    filledTrianglesColors.push(...black, ...black, ...black);
+    filledTrianglesColors.push(0, 0, 0, 0);
 
     // Clear the canvas to white
     clearCanvas();
 
     // Redraw the grid
     redrawGrid();
-
-    // Redraw the cells based on the updated state
-    //drawCells();
 
     // Draw the filled triangles
     drawFilledTriangles(filledTrianglesVertices, filledTrianglesColors);
@@ -212,16 +226,26 @@ window.onload = function init() {
   function drawFilledTriangles(vertices, colors) {
     console.log("DRAWING FILLED TRIANGLES");
 
-    const filledTriangleBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, filledTriangleBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(vertices), gl.STATIC_DRAW);
+    console.log("Vertices length: ", vertices.length);
+    console.log("Colors length: ", colors.length);
 
-    const colorBuffer = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colors), gl.STATIC_DRAW);
+    console.log("Vertices: ", vertices);
+    console.log("Colors: ", colors);
+
+    // Update the buffer with the new vertices
+    gl.bindBuffer(gl.ARRAY_BUFFER, filledTriangleBuffer);
+    gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array(vertices));
 
     const positionLocation = gl.getAttribLocation(program, "a_position");
     gl.enableVertexAttribArray(positionLocation);
+
+    const colorBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array(colors),
+      gl.DYNAMIC_DRAW
+    );
 
     const colorLocation = gl.getAttribLocation(program, "a_color");
     gl.enableVertexAttribArray(colorLocation);
@@ -232,94 +256,20 @@ window.onload = function init() {
 
     // Bind the color buffer
     gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
-    gl.vertexAttribPointer(colorLocation, 3, gl.FLOAT, false, 0, 0);
+    gl.vertexAttribPointer(colorLocation, 4, gl.FLOAT, false, 0, 0);    
 
-    // Draw the filled triangles
-    gl.drawArrays(gl.TRIANGLES, 0, vertices.length / 2);
-
-    console.log();
     index++;
-  }
-
-  function drawCells() {
-    const cellSize = canvas.width / 30;
-    gl.uniform4f(gl.getUniformLocation(program, "u_color"), 0.0, 0.0, 0.0, 1.0);
-
-    for (let row = 0; row < 30; row++) {
-      for (let col = 0; col < 30; col++) {
-        for (let triangle = 0; triangle < 4; triangle++) {
-          if (cellState[row][col][triangle]) {
-            const cellCenterX = col * cellSize + cellSize / 2;
-            const cellCenterY = row * cellSize + cellSize / 2;
-
-            // Determine the vertices of the filled triangle
-            const vertices = [];
-
-            switch (triangle) {
-              case 0: // left
-                vertices.push(cellCenterX, cellCenterY);
-                vertices.push(
-                  cellCenterX - cellSize / 2,
-                  cellCenterY - cellSize / 2
-                );
-                vertices.push(
-                  cellCenterX - cellSize / 2,
-                  cellCenterY + cellSize / 2
-                );
-                break;
-              case 1: // top
-                vertices.push(cellCenterX, cellCenterY);
-                vertices.push(
-                  cellCenterX - cellSize / 2,
-                  cellCenterY + cellSize / 2
-                );
-                vertices.push(
-                  cellCenterX + cellSize / 2,
-                  cellCenterY + cellSize / 2
-                );
-                break;
-              case 2: // bottom
-                vertices.push(cellCenterX, cellCenterY);
-                vertices.push(
-                  cellCenterX - cellSize / 2,
-                  cellCenterY - cellSize / 2
-                );
-                vertices.push(
-                  cellCenterX + cellSize / 2,
-                  cellCenterY - cellSize / 2
-                );
-                break;
-              case 3: // right
-                vertices.push(cellCenterX, cellCenterY);
-                vertices.push(
-                  cellCenterX + cellSize / 2,
-                  cellCenterY - cellSize / 2
-                );
-                vertices.push(
-                  cellCenterX + cellSize / 2,
-                  cellCenterY + cellSize / 2
-                );
-                break;
-            }
-
-            gl.bufferData(
-              gl.ARRAY_BUFFER,
-              new Float32Array(vertices),
-              gl.STATIC_DRAW
-            );
-            gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
-            gl.drawArrays(gl.TRIANGLES, 0, 3);
-          }
-        }
-      }
-    }
+    console.log("index: ", index);
   }
 
   function clearCanvas() {
+    console.log("CLEARING CANVAS");
     gl.clear(gl.COLOR_BUFFER_BIT);
   }
 
   function redrawGrid() {
+    console.log("REDRAWING GRID");
+
     // Draw the squares
     gl.bindBuffer(gl.ARRAY_BUFFER, squarePositionBuffer);
     gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0);
@@ -333,6 +283,8 @@ window.onload = function init() {
 };
 
 function render() {
+  console.log("RENDERING");
+
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLES, 0, index);
 

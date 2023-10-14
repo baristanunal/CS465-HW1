@@ -1,0 +1,214 @@
+// CS465 Homework #01
+// Mert Ünlü - 22003747
+// Barış Tan Ünal - 22003617
+
+var canvas;
+var gl;
+var index = 0;
+var triPositions;
+
+window.onload = function init() {
+  canvas = document.getElementById("canvas");
+  gl = WebGLUtils.setupWebGL(canvas);
+
+  if (!gl) {
+    alert("WebGL isn't available");
+  }
+
+  var program = initShaders(gl, "vertex-shader", "fragment-shader");
+  gl.useProgram(program);
+
+  // Set the canvas size and clear it
+  canvas.width = 900;
+  canvas.height = 900;
+
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.clearColor(1.0, 1.0, 1.0, 1.0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+
+  const triangleVertices = [];
+  for (let i = 0; i < 30; i++) {
+    for (let j = 0; j < 30; j++) {
+      // Calculate the positions of the four vertices of each square
+      const x0 = ((i - 15) * 2.0) / 30;
+      const y0 = ((j - 15) * 2.0) / 30;
+
+      const x1 = x0 + 2.0 / 30;
+      const y1 = y0 + 2.0 / 30;
+
+      const x2 = (x0 + x1) / 2;
+      const y2 = (y0 + y1) / 2;
+
+      triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x0, y1, 0.0);
+      triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x1, y1, 0.0);
+      triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x1, y0, 0.0);
+      triangleVertices.push(x1, y0, 0.0, x2, y2, 0.0, x1, y1, 0.0);
+    }
+  }
+
+    const triangleColors = [];
+    for (let i = 0; i < 900; i++) {
+        for (let l = 0; l < 4; l++) {
+            for (let k = 0; k < 3; k++) {
+                const color = vec4(0.0, 1.0, 1.0, 1.0);
+                triangleColors.push(color);
+            }
+            index++;
+        }
+    }
+// Get the attribute location and enable it
+
+
+
+const trianglePositionBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
+
+
+triPositions = gl.getAttribLocation(program, "v_position");  
+gl.vertexAttribPointer(triPositions, 3, gl.FLOAT, false, 0, 0);
+gl.enableVertexAttribArray(triPositions);
+
+
+const triangleColorBuffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
+gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
+
+
+triColors = gl.getAttribLocation(program, "v_color");
+gl.vertexAttribPointer(triColors, 3, gl.FLOAT, false, 0, 0);
+gl.enableVertexAttribArray(triColors);
+
+
+gl.drawArrays(gl.TRIANGLES, 0, triangleVertices.length / 3);
+
+  
+
+  isMouseDown = false;
+
+  var cellState = new Array(30)
+    .fill(null)
+    .map(() => new Array(30).fill(null).map(() => new Array(4).fill(false)));
+
+  const filledTrianglesVertices = [];
+  const filledTrianglesColors = [];
+
+  // Initialize the buffer with a reasonable initial size
+  const maxVertices = 30000; // You can adjust this value based on your needs
+  const filledTriangleBuffer = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, filledTriangleBuffer);
+  gl.bufferData(
+    gl.ARRAY_BUFFER,
+    new Float32Array(maxVertices),
+    gl.DYNAMIC_DRAW
+  );
+
+  canvas.addEventListener("mousedown", onMouseDown);
+  canvas.addEventListener("mouseup", onMouseUp);
+  canvas.addEventListener("mousemove", onMouseMove);
+};
+
+function onMouseDown(event) {
+  isMouseDown = true;
+}
+
+function onMouseUp(event) {
+  isMouseDown = false;
+}
+
+function findTriangle(event) {
+  const rect = canvas.getBoundingClientRect();
+  const mouseX = event.clientX - rect.left;
+  const mouseY = event.clientY - rect.top;
+
+  const cellSize = canvas.width / 30;
+
+  const col = Math.floor(mouseX / cellSize);
+  const row = Math.floor(mouseY / cellSize);
+
+  // Calculate the relative position within the square (values between 0 and 1)
+  const relativeX = (mouseX - col * cellSize) / cellSize;
+  const relativeY = (mouseY - row * cellSize) / cellSize;
+
+  let triangle = 0; // 0: left, 1: top, 2: bottom, 3: right
+
+  // Determine the triangle based on relative position
+  if (relativeY < relativeX) {
+    if (relativeX + relativeY < 1) {
+      triangle = 1; // top
+    } else {
+      triangle = 3; // right
+    }
+  } else {
+    if (relativeX + relativeY < 1) {
+      triangle = 0; // left
+    } else {
+      triangle = 2; // bottom
+    }
+  }
+
+  return { triangle, row, col };
+}
+
+function onMouseMove(event) {
+  if (!isMouseDown) {
+    return;
+  }
+
+  const { triangle, row, col } = findTriangle(event);
+  const cellSize = canvas.width / 30;
+
+  console.log(
+    `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
+  );
+
+  // Toggle the state of the clicked cell
+  if (cellState[row][col][triangle]) {
+    return;
+  } else {
+    cellState[row][col][triangle] = true;
+    console.log(cellState);
+  }
+
+  // Calculate the vertices for the filled triangle
+  const x0 = col * cellSize;
+  const y0 = row * cellSize;
+
+  const x1 = x0 + cellSize;
+  const y1 = y0 + cellSize;
+
+  const x2 = x0 + cellSize / 2;
+  const y2 = y0 + cellSize / 2;
+
+  if (triangle === 0) {
+    filledTrianglesVertices.push(x0, y0, x2, y2, x0, y1);
+  } else if (triangle === 1) {
+    filledTrianglesVertices.push(x0, y0, x2, y2, x1, y1);
+  } else if (triangle === 2) {
+    filledTrianglesVertices.push(x0, y0, x2, y2, x1, y0);
+  } else if (triangle === 3) {
+    filledTrianglesVertices.push(x1, y0, x2, y2, x1, y1);
+  }
+
+  console.log("Filled Triangle Vertices: ", filledTrianglesVertices);
+
+  // Add the color to the filled triangle colors array
+  filledTrianglesColors.push(0, 0, 0, 0);
+
+  // Clear the canvas to white
+  clearCanvas();
+}
+
+function clearCanvas() {
+  console.log("CLEARING CANVAS");
+  gl.clear(gl.COLOR_BUFFER_BIT);
+}
+
+function render() {
+  console.log("RENDERING");
+
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.drawArrays(gl.TRIANGLES, 0, index);
+
+  window.requestAnimFrame(render);
+}
