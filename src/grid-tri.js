@@ -6,13 +6,28 @@ var canvas;
 var gl;
 var index = 0;
 var triPositions;
+
 var cellState;
 var gridStates = [];
+
 var filledTrianglesVertices = [];
 var filledTrianglesColors = [];
+
 var triangleColors = [];
 var triangleColorBuffer;
+
 var program;
+
+var colors = [
+    vec4(0.0, 0.0, 0.0, 1.0), // black
+    vec4(1.0, 0.0, 1.0, 1.0), // magenta
+    vec4(0.0, 1.0, 1.0, 1.0), // cyan
+    vec4(1.0, 1.0, 0.0, 1.0), // yellow
+    vec4(1.0, 0.0, 0.0, 1.0), // red
+    vec4(0.0, 1.0, 0.0, 1.0), // green
+    vec4(0.0, 0.0, 1.0, 1.0), // blue
+    vec4(1.0, 1.0, 1.0, 1.0), // white
+];
 
 window.onload = function init() {
   canvas = document.getElementById("canvas");
@@ -163,9 +178,9 @@ function onMouseMove(event) {
 
   //set the values inside the triangleColors array to the current color
   //only set the corresponding triangle's color
-  triangleColors[col * 360 + row * 12 + triangle * 3] = vec4(1.0, 1.0, 0.0, 1.0);
-  triangleColors[col * 360 + row * 12 + triangle * 3 + 1] = vec4(1.0, 1.0, 0.0, 1.0);
-  triangleColors[col * 360 + row * 12 + triangle * 3 + 2] = vec4(1.0, 1.0, 0.0, 1.0);
+  triangleColors[col * 360 + (30-row) * 12 + triangle * 3] = vec4(1.0, 1.0, 0.0, 1.0);
+  triangleColors[col * 360 + (30-row) * 12 + triangle * 3 + 1] = vec4(1.0, 1.0, 0.0, 1.0);
+  triangleColors[col * 360 + (30-row) * 12 + triangle * 3 + 2] = vec4(1.0, 1.0, 0.0, 1.0);
 
   console.log(
     `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
@@ -239,6 +254,7 @@ function render() {
 
 function redrawGrid() {
   console.log("REDRAWING GRID");
+  console.log("Triangle Colors: ", triangleColors);
   //redraw by the new triangleColors
   gl.clear(gl.COLOR_BUFFER_BIT);
 
