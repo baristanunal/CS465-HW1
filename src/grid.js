@@ -283,7 +283,7 @@ window.onload = function init() {
 };
 
 function render() {
-  console.log("RENDERING");
+  //console.log("RENDERING");
 
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.drawArrays(gl.TRIANGLES, 0, index);
