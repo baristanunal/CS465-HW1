@@ -73,7 +73,7 @@ window.onload = function init() {
   for (let i = 0; i < 900; i++) {       // for every square
     for (let l = 0; l < 4; l++) {       // for every triangle
       for (let k = 0; k < 3; k++) {     // for every vertex
-        const color = vec4(0.0, 0.0, 0.0, 0.0);
+        const color = colors[3]
         triangleColors.push(color);
       }
       index++;
@@ -178,9 +178,9 @@ function onMouseMove(event) {
 
   //set the values inside the triangleColors array to the current color
   //only set the corresponding triangle's color
-  triangleColors[col * 360 + (30-row) * 12 + triangle * 3] = vec4(1.0, 1.0, 0.0, 1.0);
-  triangleColors[col * 360 + (30-row) * 12 + triangle * 3 + 1] = vec4(1.0, 1.0, 0.0, 1.0);
-  triangleColors[col * 360 + (30-row) * 12 + triangle * 3 + 2] = vec4(1.0, 1.0, 0.0, 1.0);
+  triangleColors[col * 360 + (30-row) * 12 + triangle * 3] = colors[2];
+  triangleColors[col * 360 + (30-row) * 12 + triangle * 3 + 1] = colors[2];
+  triangleColors[col * 360 + (30-row) * 12 + triangle * 3 + 2] = colors[2];
 
   console.log(
     `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
