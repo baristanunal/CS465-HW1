@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="styles.css">
+
     <title>Squares and Diagonals</title>
     <style>
         body {
@@ -13,13 +15,36 @@
     </style>
 </head>
 <body>
-    <canvas id="canvas"></canvas>
-    
-    <div id="button-div">
-        <button id="button-undo">Undo</button>
-        <button id="button-redo">Redo</button>
-        <button id="button-clear">Clear</button>
+    <div class="centered-canvas">
+        <canvas id="canvas"></canvas>
     </div>
+    
+    <div class="selected-color">
+        
+    </div> <!-- Square for selected color -->
+
+
+    <div id="button-div" class="button-section">
+        <button id="button-undo">Undo</button>
+        <button id="button-redo">Redo</button>        
+    </div>
+
+    <div id="color-div" class="button-section">
+        <button id="button-red" style="background-color: red;" class="neat-button">Red</button>
+        <button id="button-green" style="background-color: green; color: white;"class="neat-button">Green</button>
+        <button id="button-blue" style="background-color: blue; color: white;"class="neat-button">Blue</button>
+        <button id="button-yellow" style="background-color: yellow;"class="neat-button">Yellow</button>
+        <button id="button-black" style="background-color: black; color: white;"class="neat-button">Black</button>
+        <button id="button-white" style="background-color: white;"class="neat-button">White</button>
+        <button id="button-magenta" style="background-color: magenta;"class="neat-button">Magenta</button>
+        <button id="button-cyan" style="background-color: cyan;"class="neat-button">Cyan</button>
+    </div>
+
+    <div id="save-load-div" class="button-section">
+        <button id="button-save">Save</button>
+        <button id="button-load">Load</button>
+    </div>
+
 
     <script id="vertex-shader" type="x-shader/x-vertex">
         attribute vec4 v_color; // Pass color to the fragment shader
