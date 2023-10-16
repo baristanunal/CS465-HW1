@@ -313,14 +313,3 @@ function redo() {
     }
 }
 
-function deepCopyArray(arr) {
-    const copy = [];
-    for (let i = 0; i < arr.length; i++) {
-        if (Array.isArray(arr[i])) {
-            copy.push(deepCopyArray(arr[i]));
-        } else {
-            copy.push(arr[i]);
-        }
-    }
-    return copy;
-}
