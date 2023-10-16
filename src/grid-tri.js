@@ -89,18 +89,22 @@ window.onload = function init() {
             // for every triangle
             for (let k = 0; k < 3; k++) {
                 // for every vertex
-                if (i < 30) {
+                
                     const color = colors[3]; // yellow
                     triangleColors.push(color);
-                } else {
-                    const color = colors[4]; // red
-                    triangleColors.push(color);
-                }
+                
             }
             index++;
         }
     }
     // Get the attribute location and enable it
+    // push the initial state to the gridStates array
+    const state = {
+        colors: triangleColors,
+        positions: triangleVertices,
+    };
+    gridStates.push(state);
+    console.log("INITIAL Grid States: ", gridStates);
 
     trianglePositionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
@@ -130,12 +134,7 @@ window.onload = function init() {
         .fill(null)
         .map(() => new Array(30).fill(null).map(() => new Array(4).fill(false)));    
 
-    // push the initial state to the gridStates array
-    const state = {
-        colors: triangleColors,
-        positions: triangleVertices,
-    };
-    gridStates.push(state);
+    
 
     canvas.addEventListener("mousedown", onMouseDown);
     canvas.addEventListener("mouseup", onMouseUp);
@@ -151,18 +150,18 @@ function onMouseDown(event) {
 function onMouseUp(event) {
     isMouseDown = false;
 
-    //push the current color state to the gridStates array
+    // Push the copied arrays into the gridStates array
     const state = {
-        colors: triangleColors,
-        positions: triangleVertices,
+        colors: triangleColors.slice(),
+        positions: triangleVertices.slice(),
     };
 
     gridStates.push(state);
 
-    stateIndex++;
-
     console.log("Grid States: ", gridStates);
     console.log("State Index: ", stateIndex);
+
+    stateIndex++;
 }
 
 function findTriangle(event) {
@@ -275,24 +274,21 @@ function undo() {
 
         // Copy the colors and positions from gridStates[stateIndex]
         var newState = gridStates[stateIndex];
-        triangleColors = newState.colors;
-        triangleVertices = newState.positions;
-
-        console.log("Triangle Colors: ", triangleColors);
+        
+        var triangleColors = newState.colors;
+        var triangleVertices = newState.positions;        
 
         gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
-        gl.bufferData(
-            gl.ARRAY_BUFFER,
-            new Float32Array(triangleVertices),
-            gl.STATIC_DRAW
-        );
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
 
-        render();        
+        render();
     }
 }
+
+
 
 function redo() {
     console.log("REDOING");
@@ -307,12 +303,25 @@ function redo() {
 
         console.log("Triangle Colors: ", triangleColors);
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW
-);
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
 
+        var newTriColors = gl.getAttribLocation(program, "v_color");
+        gl.vertexAttribPointer(newTriColors, 4, gl.FLOAT, false, 0, 0);
+        gl.enableVertexAttribArray(newTriColors);
+
         render();
     }
+}
+
+function deepCopyArray(arr) {
+    const copy = [];
+    for (let i = 0; i < arr.length; i++) {
+        if (Array.isArray(arr[i])) {
+            copy.push(deepCopyArray(arr[i]));
+        } else {
+            copy.push(arr[i]);
+        }
+    }
+    return copy;
 }
