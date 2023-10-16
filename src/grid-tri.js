@@ -95,16 +95,11 @@ window.onload = function init() {
         currentColor = 7;
     });
 
-    const clearButton = document.getElementById("button-clear");
-    clearButton.addEventListener("click", clearCanvas);
-
     const saveButton = document.getElementById("button-save");
     saveButton.addEventListener("click", saveCurrentCanvasAsJSON);
 
     const loadButton = document.getElementById("button-load");
     loadButton.addEventListener("click", loadCanvasFromJSON);
-
-
 
 
     // Set the canvas size and clear it
@@ -145,7 +140,7 @@ window.onload = function init() {
             for (let k = 0; k < 3; k++) {
                 // for every vertex
                 
-                    const color = colors[3]; // yellow
+                    const color = colors[7]; //white
                     triangleColors.push(color);
                 
             }

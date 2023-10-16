@@ -1,0 +1,36 @@
+body {
+    background-color: #bab6b6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+
+.centered-canvas {
+    border: 2px solid black; /* Black border */
+    display: inline-block;
+    padding: 10px; /* You can adjust the padding as needed */
+}
+
+.button-section {
+    text-align: center;
+    margin-top: 20px;
+}
+
+.neat-button {    
+    border: none;
+    padding: 10px 20px;
+    margin: 5px;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+    text-transform: uppercase;
+    transition: background-color 0.3s ease;
+}
+
+.neat-button:hover {
+    text-transform: lowercase;
+    border: 3px solid #ffffff; /* Border color change on hover */
+    
+}
