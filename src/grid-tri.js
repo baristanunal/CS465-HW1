@@ -87,8 +87,15 @@ window.onload = function init() {
       // for every triangle
       for (let k = 0; k < 3; k++) {
         // for every vertex
-        const color = colors[3];
-        triangleColors.push(color);
+        if (i < 10) {
+            const color = colors[3]; // yellow
+            triangleColors.push(color);
+        } else {
+            const color = colors[4]; // red
+            triangleColors.push(color);  
+        }
+        
+        
       }
       index++;
     }
