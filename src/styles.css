@@ -4,22 +4,28 @@ body {
     justify-content: center;
     align-items: center;
     height: 100vh;
-    margin: 0;
+    margin: 0;    
 }
 
 .centered-canvas {
-    border: 2px solid black; /* Black border */
+    border: 5px solid black; /* Black border */
     display: inline-block;
-    padding: 10px; /* You can adjust the padding as needed */
+    margin-left: 10%;
+    
 }
 
 .button-section {
+    border: 2px solid black; /* Black border */
+    padding: 10px;
     text-align: center;
     margin-top: 20px;
+    margin-left: 2px;
+    margin-right: 2px;
+    background-color: #ffffff;
 }
 
 .neat-button {    
-    border: none;
+    border: 2px solid #000000; /* Black border */
     padding: 10px 20px;
     margin: 5px;
     cursor: pointer;
@@ -31,6 +37,6 @@ body {
 
 .neat-button:hover {
     text-transform: lowercase;
-    border: 3px solid #ffffff; /* Border color change on hover */
+    border: 3px solid #000000; /* Border color change on hover */
     
 }

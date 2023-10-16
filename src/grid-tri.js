@@ -101,6 +101,19 @@ window.onload = function init() {
     const loadButton = document.getElementById("button-load");
     loadButton.addEventListener("click", loadCanvasFromJSON);
 
+// JavaScript
+
+const colorButtons = document.querySelectorAll('.neat-button');
+const selectedColorSquare = document.querySelector('.selected-color');
+
+colorButtons.forEach(button => {
+    button.addEventListener('click', () => {
+        const colorStyle = getComputedStyle(button).backgroundColor;
+        selectedColorSquare.style.backgroundColor = colorStyle;
+    });
+});
+
+
 
     // Set the canvas size and clear it
     canvas.width = 900;
@@ -224,7 +237,7 @@ function findTriangle(event) {
     console.log("Rect Bottom: ", rect.bottom);
 
     const mouseX = event.clientX - rect.left;
-    const mouseY = event.clientY - rect.top;
+    const mouseY = event.clientY - rect.top + 30;
 
     console.log("Mouse X: ", mouseX);
     console.log("Mouse Y: ", mouseY);
