@@ -100,9 +100,10 @@ window.onload = function init() {
     // Get the attribute location and enable it
     // push the initial state to the gridStates array
     const state = {
-        colors: triangleColors,
-        positions: triangleVertices,
+        colors: triangleColors.slice(),
+        positions: triangleVertices.slice(),
     };
+
     gridStates.push(state);
     console.log("INITIAL Grid States: ", gridStates);
 
@@ -275,11 +276,9 @@ function undo() {
         // Copy the colors and positions from gridStates[stateIndex]
         var newState = gridStates[stateIndex];
         
-        var triangleColors = newState.colors;
-        var triangleVertices = newState.positions;        
+        triangleColors = newState.colors;
+        triangleVertices = newState.positions;        
 
-        gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
-        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
