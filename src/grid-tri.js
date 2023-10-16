@@ -17,250 +17,239 @@ var filledTrianglesColors = [];
 
 var triangleColors = [];
 var triangleColorBuffer;
+var trianglePositionBuffer;
 
 var triangleVertices = [];
 
 var program;
 
 var colors = [
-  vec4(0.0, 0.0, 0.0, 1.0), // black
-  vec4(1.0, 0.0, 1.0, 1.0), // magenta
-  vec4(0.0, 1.0, 1.0, 1.0), // cyan
-  vec4(1.0, 1.0, 0.0, 1.0), // yellow
-  vec4(1.0, 0.0, 0.0, 1.0), // red
-  vec4(0.0, 1.0, 0.0, 1.0), // green
-  vec4(0.0, 0.0, 1.0, 1.0), // blue
-  vec4(1.0, 1.0, 1.0, 1.0), // white
+    vec4(0.0, 0.0, 0.0, 1.0), // black
+    vec4(1.0, 0.0, 1.0, 1.0), // magenta
+    vec4(0.0, 1.0, 1.0, 1.0), // cyan
+    vec4(1.0, 1.0, 0.0, 1.0), // yellow
+    vec4(1.0, 0.0, 0.0, 1.0), // red
+    vec4(0.0, 1.0, 0.0, 1.0), // green
+    vec4(0.0, 0.0, 1.0, 1.0), // blue
+    vec4(1.0, 1.0, 1.0, 1.0), // white
 ];
 
 window.onload = function init() {
-  canvas = document.getElementById("canvas");
-  gl = WebGLUtils.setupWebGL(canvas);
+    canvas = document.getElementById("canvas");
+    gl = WebGLUtils.setupWebGL(canvas);
 
-  if (!gl) {
-    alert("WebGL isn't available");
-  }
-
-  program = initShaders(gl, "vertex-shader", "fragment-shader");
-  gl.useProgram(program);
-
-  //handle the buttons
-  const undoButton = document.getElementById("button-undo");
-  undoButton.addEventListener("click", undo);
-
-  const redoButton = document.getElementById("button-redo");
-  redoButton.addEventListener("click", redo);
-
-  // Set the canvas size and clear it
-  canvas.width = 900;
-  canvas.height = 900;
-
-  gl.viewport(0, 0, canvas.width, canvas.height);
-  gl.clearColor(1.0, 1.0, 1.0, 1.0);
-  gl.clear(gl.COLOR_BUFFER_BIT);
-
-  
-  for (let i = 0; i < 30; i++) {
-    // for every row
-    for (let j = 0; j < 30; j++) {
-      // for every column
-
-      // Calculate the positions of the four vertices of each square
-      const x0 = ((i - 15) * 2.0) / 30;
-      const y0 = ((j - 15) * 2.0) / 30;
-
-      const x1 = x0 + 2.0 / 30;
-      const y1 = y0 + 2.0 / 30;
-
-      const x2 = (x0 + x1) / 2;
-      const y2 = (y0 + y1) / 2;
-
-      triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x0, y1, 0.0); // left triangle
-      triangleVertices.push(x0, y1, 0.0, x2, y2, 0.0, x1, y1, 0.0); // top triangle
-      triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x1, y0, 0.0); // bottom triangle
-      triangleVertices.push(x1, y0, 0.0, x2, y2, 0.0, x1, y1, 0.0); // right triangle
+    if (!gl) {
+        alert("WebGL isn't available");
     }
-  }
 
-  triangleColors = [];
-  for (let i = 0; i < 900; i++) {
-    // for every square
-    for (let l = 0; l < 4; l++) {
-      // for every triangle
-      for (let k = 0; k < 3; k++) {
-        // for every vertex
-        if (i < 30) {
-            const color = colors[3]; // yellow
-            triangleColors.push(color);
-        } else {
-            const color = colors[4]; // red
-            triangleColors.push(color);  
-        }     
-      }
-      index++;
+    program = initShaders(gl, "vertex-shader", "fragment-shader");
+    gl.useProgram(program);
+
+    //handle the buttons
+    const undoButton = document.getElementById("button-undo");
+    undoButton.addEventListener("click", undo);
+
+    const redoButton = document.getElementById("button-redo");
+    redoButton.addEventListener("click", redo);
+
+    // Set the canvas size and clear it
+    canvas.width = 900;
+    canvas.height = 900;
+
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(1.0, 1.0, 1.0, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+
+    for (let i = 0; i < 30; i++) {
+        // for every row
+        for (let j = 0; j < 30; j++) {
+            // for every column
+
+            // Calculate the positions of the four vertices of each square
+            const x0 = ((i - 15) * 2.0) / 30;
+            const y0 = ((j - 15) * 2.0) / 30;
+
+            const x1 = x0 + 2.0 / 30;
+            const y1 = y0 + 2.0 / 30;
+
+            const x2 = (x0 + x1) / 2;
+            const y2 = (y0 + y1) / 2;
+
+            triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x0, y1, 0.0); // left triangle
+            triangleVertices.push(x0, y1, 0.0, x2, y2, 0.0, x1, y1, 0.0); // top triangle
+            triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x1, y0, 0.0); // bottom triangle
+            triangleVertices.push(x1, y0, 0.0, x2, y2, 0.0, x1, y1, 0.0); // right triangle
+        }
     }
-  }
-  // Get the attribute location and enable it
 
-  const trianglePositionBuffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array(triangleVertices),
-    gl.STATIC_DRAW
-  );
+    triangleColors = [];
+    for (let i = 0; i < 900; i++) {
+        // for every square
+        for (let l = 0; l < 4; l++) {
+            // for every triangle
+            for (let k = 0; k < 3; k++) {
+                // for every vertex
+                if (i < 30) {
+                    const color = colors[3]; // yellow
+                    triangleColors.push(color);
+                } else {
+                    const color = colors[4]; // red
+                    triangleColors.push(color);
+                }
+            }
+            index++;
+        }
+    }
+    // Get the attribute location and enable it
 
-  triPositions = gl.getAttribLocation(program, "v_position");
-  gl.vertexAttribPointer(triPositions, 3, gl.FLOAT, false, 0, 0);
-  gl.enableVertexAttribArray(triPositions);
+    trianglePositionBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+    gl.bufferData(
+        gl.ARRAY_BUFFER,
+        new Float32Array(triangleVertices),
+        gl.STATIC_DRAW
+    );
 
-  triangleColorBuffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
-  gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
+    triPositions = gl.getAttribLocation(program, "v_position");
+    gl.vertexAttribPointer(triPositions, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(triPositions);
 
-  triColors = gl.getAttribLocation(program, "v_color");
-  gl.vertexAttribPointer(triColors, 4, gl.FLOAT, false, 0, 0);
-  gl.enableVertexAttribArray(triColors);
+    triangleColorBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
 
-  gl.drawArrays(gl.TRIANGLES, 0, triangleVertices.length / 3);
+    triColors = gl.getAttribLocation(program, "v_color");
+    gl.vertexAttribPointer(triColors, 4, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(triColors);
 
-  isMouseDown = false;
+    gl.drawArrays(gl.TRIANGLES, 0, triangleVertices.length / 3);
 
-  cellState = new Array(30)
-    .fill(null)
-    .map(() => new Array(30).fill(null).map(() => new Array(4).fill(false)));
+    isMouseDown = false;
 
-  // Initialize the buffer with a reasonable initial size
-  const maxVertices = 30000; // You can adjust this value based on your needs
-  const filledTriangleBuffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, filledTriangleBuffer);
-  gl.bufferData(
-    gl.ARRAY_BUFFER,
-    new Float32Array(maxVertices),
-    gl.DYNAMIC_DRAW
-  );
+    cellState = new Array(30)
+        .fill(null)
+        .map(() => new Array(30).fill(null).map(() => new Array(4).fill(false)));    
 
-  // push the initial state to the gridStates array
-  const state = {
-    colors: triangleColors,
-    positions: triangleVertices,
-  };
-  gridStates.push(state);
+    // push the initial state to the gridStates array
+    const state = {
+        colors: triangleColors,
+        positions: triangleVertices,
+    };
+    gridStates.push(state);
 
-  canvas.addEventListener("mousedown", onMouseDown);
-  canvas.addEventListener("mouseup", onMouseUp);
-  canvas.addEventListener("mousemove", onMouseMove);
+    canvas.addEventListener("mousedown", onMouseDown);
+    canvas.addEventListener("mouseup", onMouseUp);
+    canvas.addEventListener("mousemove", onMouseMove);
 
-//   render();
+    //   render();
 };
 
 function onMouseDown(event) {
-  isMouseDown = true;
+    isMouseDown = true;
 }
 
 function onMouseUp(event) {
-  isMouseDown = false;
-  
-  //push the current color state to the gridStates array
-  const state = {
-    colors: triangleColors,
-    positions: triangleVertices,
-  };
-  
-  gridStates.push(state);
+    isMouseDown = false;
 
-  stateIndex++;
+    //push the current color state to the gridStates array
+    const state = {
+        colors: triangleColors,
+        positions: triangleVertices,
+    };
 
-  console.log("Grid States: ", gridStates);
-  console.log("State Index: ", stateIndex); 
+    gridStates.push(state);
+
+    stateIndex++;
+
+    console.log("Grid States: ", gridStates);
+    console.log("State Index: ", stateIndex);
 }
 
 function findTriangle(event) {
-  const rect = canvas.getBoundingClientRect();
+    const rect = canvas.getBoundingClientRect();
 
     console.log("Client X: ", event.clientX);
     console.log("Client Y: ", event.clientY);
     console.log("Rect Left: ", rect.left);
     console.log("Rect Bottom: ", rect.bottom);
 
-  const mouseX = event.clientX - rect.left;
-  const mouseY = event.clientY - rect.top;
+    const mouseX = event.clientX - rect.left;
+    const mouseY = event.clientY - rect.top;
 
-  console.log("Mouse X: ", mouseX);
+    console.log("Mouse X: ", mouseX);
     console.log("Mouse Y: ", mouseY);
 
-  const cellSize = canvas.width / 30;
+    const cellSize = canvas.width / 30;
 
-  const col = Math.floor(mouseX / cellSize);
-  const row = Math.floor(mouseY / cellSize);
+    const col = Math.floor(mouseX / cellSize);
+    const row = Math.floor(mouseY / cellSize);
 
-  // Calculate the relative position within the square (values between 0 and 1)
-  const relativeX = (mouseX - col * cellSize) / cellSize;
-  const relativeY = (mouseY - row * cellSize) / cellSize;
+    // Calculate the relative position within the square (values between 0 and 1)
+    const relativeX = (mouseX - col * cellSize) / cellSize;
+    const relativeY = (mouseY - row * cellSize) / cellSize;
 
-  let triangle = 0; // 0: left, 1: top, 2: bottom, 3: right
+    let triangle = 0; // 0: left, 1: top, 2: bottom, 3: right
 
-  // Determine the triangle based on relative position
-  if (relativeY < relativeX) {
-    if (relativeX + relativeY < 1) {
-      triangle = 1; // top
+    // Determine the triangle based on relative position
+    if (relativeY < relativeX) {
+        if (relativeX + relativeY < 1) {
+            triangle = 1; // top
+        } else {
+            triangle = 3; // right
+        }
     } else {
-      triangle = 3; // right
+        if (relativeX + relativeY < 1) {
+            triangle = 0; // left
+        } else {
+            triangle = 2; // bottom
+        }
     }
-  } else {
-    if (relativeX + relativeY < 1) {
-      triangle = 0; // left
-    } else {
-      triangle = 2; // bottom
-    }
-  }
 
-  return { triangle, row, col };
+    return { triangle, row, col };
 }
 
 function onMouseMove(event) {
-  if (!isMouseDown) {
-    return;
-  }
+    if (!isMouseDown) {
+        return;
+    }
 
-  const { triangle, row, col } = findTriangle(event);
-  const cellSize = canvas.width / 30;
+    const { triangle, row, col } = findTriangle(event);
+    const cellSize = canvas.width / 30;
 
-  //set the values inside the triangleColors array to the current color
-  //only set the corresponding triangle's color
-  triangleColors[col * 360 + (30 - row) * 12 + triangle * 3] = colors[2];
-  triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 1] = colors[2];
-  triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 2] = colors[2];
+    //set the values inside the triangleColors array to the current color
+    //only set the corresponding triangle's color
+    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3] = colors[2];
+    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 1] = colors[2];
+    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 2] = colors[2];
 
-  console.log(
-    `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
-  );
+    console.log(
+        `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
+    );
 
-  // Toggle the state of the clicked cell
-  if (cellState[row][col][triangle]) {
-    return;
-  } else {
-    cellState[row][col][triangle] = true;
-    console.log(cellState);
-  }
+    // Toggle the state of the clicked cell
+    if (cellState[row][col][triangle]) {
+        return;
+    } else {
+        cellState[row][col][triangle] = true;
+        console.log(cellState);
+    }
 
-  redrawGrid(true);
+    redrawGrid(true);
 }
 
 function clearCanvas() {
-  console.log("CLEARING CANVAS");
-  gl.clear(gl.COLOR_BUFFER_BIT);
+    console.log("CLEARING CANVAS");
+    gl.clear(gl.COLOR_BUFFER_BIT);
 }
 
 function render() {
-  //console.log("RENDERING");
+    //console.log("RENDERING");
 
-  gl.clear(gl.COLOR_BUFFER_BIT);
-  gl.drawArrays(gl.TRIANGLES, 0, triangleVertices.length / 3);
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.drawArrays(gl.TRIANGLES, 0, triangleVertices.length / 3);
 
-  window.requestAnimFrame(render);
+    window.requestAnimFrame(render);
 }
-
 
 function redrawGrid(isNewState) {
     console.log("REDRAWING GRID");
@@ -274,40 +263,56 @@ function redrawGrid(isNewState) {
     triColors = gl.getAttribLocation(program, "v_color");
     gl.vertexAttribPointer(triColors, 4, gl.FLOAT, false, 0, 0);
     gl.enableVertexAttribArray(triColors);
-    
+
     render();
 }
 
 function undo() {
     console.log("UNDOING");
     if (stateIndex > 0) {
-      stateIndex--;
-      console.log("New State Index: ", stateIndex);
-      
-      // Copy the colors and positions from gridStates[stateIndex]
-      var newState = gridStates[stateIndex];
-      triangleColors = newState.colors;
-      triangleVertices = newState.positions;
+        stateIndex--;
+        console.log("New State Index: ", stateIndex);
 
-      console.log("Triangle Colors: ", triangleColors);
-  
-      redrawGrid(false);
+        // Copy the colors and positions from gridStates[stateIndex]
+        var newState = gridStates[stateIndex];
+        triangleColors = newState.colors;
+        triangleVertices = newState.positions;
+
+        console.log("Triangle Colors: ", triangleColors);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+        gl.bufferData(
+            gl.ARRAY_BUFFER,
+            new Float32Array(triangleVertices),
+            gl.STATIC_DRAW
+        );
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
+
+        render();        
     }
 }
 
 function redo() {
     console.log("REDOING");
     if (stateIndex < gridStates.length - 1) {
-      stateIndex++;
-      console.log("New State Index: ", stateIndex);
-  
-      // Copy the colors and positions from gridStates[stateIndex]
-      var newState = gridStates[stateIndex];
-      triangleColors = newState.colors;
-      triangleVertices = newState.positions;
-  
-      redrawGrid(false);
+        stateIndex++;
+        console.log("New State Index: ", stateIndex);
+
+        // Copy the colors and positions from gridStates[stateIndex]
+        var newState = gridStates[stateIndex];
+        triangleColors = newState.colors;
+        triangleVertices = newState.positions;
+
+        console.log("Triangle Colors: ", triangleColors);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW
+);
+        gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
+
+        render();
     }
 }
-
-  
