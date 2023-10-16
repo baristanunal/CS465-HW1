@@ -95,6 +95,15 @@ window.onload = function init() {
         currentColor = 7;
     });
 
+    const clearButton = document.getElementById("button-clear");
+    clearButton.addEventListener("click", clearCanvas);
+
+    const saveButton = document.getElementById("button-save");
+    saveButton.addEventListener("click", saveCurrentCanvasAsJSON);
+
+    const loadButton = document.getElementById("button-load");
+    loadButton.addEventListener("click", loadCanvasFromJSON);
+
 
 
 
@@ -313,6 +322,55 @@ function redrawGrid(isNewState) {
     render();
 }
 
+//saves the current position and color arrays to an external file.
+function saveCurrentCanvasAsJSON() {
+    console.log("SAVING CANVAS as JSON");
+    
+    const currentState = {
+        colors: triangleColors.slice(),
+        positions: triangleVertices.slice(),
+    };
+
+    const json = JSON.stringify(currentState);
+    const blob = new Blob([json], { type: "application/json" });
+
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "canvas.json";
+    a.click();
+
+    console.log("JSON: ", json);
+}
+
+//loads the saved position and color arrays from an external file.
+function loadCanvasFromJSON() {
+    console.log("LOADING CANVAS from JSON");
+    const input = document.createElement("input");
+    input.type = "file";
+    input.onchange = (event) => {
+        const file = event.target.files[0];
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const json = event.target.result;
+            const state = JSON.parse(json);
+
+            triangleColors = state.colors;
+            triangleVertices = state.positions;
+
+            gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
+
+            var newTriColors = gl.getAttribLocation(program, "v_color");
+            gl.vertexAttribPointer(newTriColors, 4, gl.FLOAT, false, 0, 0);
+            gl.enableVertexAttribArray(newTriColors);
+
+            render();
+        };
+        reader.readAsText(file);
+    };
+    input.click();
+}
+
 function undo() {
     console.log("UNDOING");
     if (stateIndex > 0) {
@@ -324,7 +382,6 @@ function undo() {
         
         triangleColors = newState.colors;
         triangleVertices = newState.positions;        
-
 
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
