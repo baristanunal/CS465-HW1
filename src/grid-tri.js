@@ -23,6 +23,8 @@ var triangleVertices = [];
 
 var program;
 
+var currentColor = 0;
+
 var colors = [
     vec4(0.0, 0.0, 0.0, 1.0), // black
     vec4(1.0, 0.0, 1.0, 1.0), // magenta
@@ -51,6 +53,50 @@ window.onload = function init() {
 
     const redoButton = document.getElementById("button-redo");
     redoButton.addEventListener("click", redo);
+
+    //handle the color buttons.
+    const blackButton = document.getElementById("button-black");
+    blackButton.addEventListener("click", function () {
+        currentColor = 0;
+    });
+
+    const magentaButton = document.getElementById("button-magenta");
+    magentaButton.addEventListener("click", function () {
+        currentColor = 1;
+    });
+
+    const cyanButton = document.getElementById("button-cyan");
+    cyanButton.addEventListener("click", function () {
+        currentColor = 2;
+    });
+
+    const yellowButton = document.getElementById("button-yellow");
+    yellowButton.addEventListener("click", function () {
+        currentColor = 3;
+    });
+
+    const redButton = document.getElementById("button-red");
+    redButton.addEventListener("click", function () {
+        currentColor = 4;
+    });
+
+    const greenButton = document.getElementById("button-green");
+    greenButton.addEventListener("click", function () {
+        currentColor = 5;
+    });
+
+    const blueButton = document.getElementById("button-blue");
+    blueButton.addEventListener("click", function () {
+        currentColor = 6;
+    });
+
+    const whiteButton = document.getElementById("button-white");
+    whiteButton.addEventListener("click", function () {
+        currentColor = 7;
+    });
+
+
+
 
     // Set the canvas size and clear it
     canvas.width = 900;
@@ -218,9 +264,9 @@ function onMouseMove(event) {
 
     //set the values inside the triangleColors array to the current color
     //only set the corresponding triangle's color
-    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3] = colors[2];
-    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 1] = colors[2];
-    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 2] = colors[2];
+    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3] = colors[currentColor];
+    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 1] = colors[currentColor];
+    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 2] = colors[currentColor];
 
     console.log(
         `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
