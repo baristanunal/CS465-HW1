@@ -7,7 +7,7 @@ var gl;
 var index = 0;
 var triPositions;
 
-var stateIndex = 0;
+var stateIndex = -1;
 
 var cellState;
 var gridStates = [];
@@ -157,7 +157,6 @@ colorButtons.forEach(button => {
                     triangleColors.push(color);
                 
             }
-            index++;
         }
     }
     // Get the attribute location and enable it
@@ -168,7 +167,10 @@ colorButtons.forEach(button => {
     };
 
     gridStates.push(state);
+    stateIndex++;
     console.log("INITIAL Grid States: ", gridStates);
+    console.log("INITIAL State Index: ", stateIndex);
+    console.log("INITIAL Grid States Length: ", gridStates.length);
 
     trianglePositionBuffer = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
@@ -218,12 +220,16 @@ function onMouseUp(event) {
         positions: triangleVertices.slice(),
     };
 
+    // get rid of the forward history of strokes by shortening the array
+    gridStates.length = stateIndex + 1;
+
+    stateIndex++;
     gridStates.push(state);
 
     console.log("Grid States: ", gridStates);
     console.log("State Index: ", stateIndex);
+    console.log("Grid States Length: ", gridStates.length);
 
-    stateIndex++;
 }
 
 function findTriangle(event) {
@@ -380,11 +386,14 @@ function undo() {
         // Copy the colors and positions from gridStates[stateIndex]
         var newState = gridStates[stateIndex];
         
-        triangleColors = newState.colors;
-        triangleVertices = newState.positions;        
+        triangleColors = newState.colors.slice();      
 
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
+
+        console.log("Grid States: ", gridStates);
+        console.log("State Index: ", stateIndex);
+        console.log("Grid States Length: ", gridStates.length);
 
         render();
     }
@@ -400,7 +409,7 @@ function redo() {
 
         // Copy the colors and positions from gridStates[stateIndex]
         var newState = gridStates[stateIndex];
-        triangleColors = newState.colors;
+        triangleColors = newState.colors.slice();
         triangleVertices = newState.positions;
 
         console.log("Triangle Colors: ", triangleColors);
@@ -411,6 +420,10 @@ function redo() {
         var newTriColors = gl.getAttribLocation(program, "v_color");
         gl.vertexAttribPointer(newTriColors, 4, gl.FLOAT, false, 0, 0);
         gl.enableVertexAttribArray(newTriColors);
+
+        console.log("Grid States: ", gridStates);
+        console.log("State Index: ", stateIndex);
+        console.log("Grid States Length: ", gridStates.length);
 
         render();
     }
