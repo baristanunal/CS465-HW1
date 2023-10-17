@@ -289,13 +289,7 @@ function onMouseMove(event) {
         `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
     );
 
-    // Toggle the state of the clicked cell
-    if (cellState[row][col][triangle]) {
-        return;
-    } else {
-        cellState[row][col][triangle] = true;
-        console.log(cellState);
-    }
+    
 
     redrawGrid(true);
 }
