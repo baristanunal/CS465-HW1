@@ -5,7 +5,7 @@
 var canvas;
 var gl;
 var index = 0;
-var triPositions;
+
 
 var stateIndex = -1;
 
@@ -15,15 +15,23 @@ var gridStates = [];
 var filledTrianglesVertices = [];
 var filledTrianglesColors = [];
 
+const pushedTriangles = [];
+
 var triangleColors = [];
+var triangleVertices = [];
+
 var triangleColorBuffer;
 var trianglePositionBuffer;
 
-var triangleVertices = [];
+var triPositions;
+var triColors;
 
 var program;
 
 var currentColor = 0;
+
+var drawing = false;
+var erasing = false;
 
 var colors = [
     vec4(0.0, 0.0, 0.0, 1.0), // black
@@ -54,46 +62,58 @@ window.onload = function init() {
     const redoButton = document.getElementById("button-redo");
     redoButton.addEventListener("click", redo);
 
+    const drawButton = document.getElementById("button-draw");
+    drawButton.addEventListener("click", function () {
+        drawing = true;
+        erasing = false;
+        updateCurrentActionAndColor();
+    });
+
+    const eraseButton = document.getElementById("button-erase");
+    eraseButton.addEventListener("click", function () {
+        erasing = true;
+        drawing = false;
+        updateCurrentActionAndColor();
+    });
+
     //handle the color buttons.
     const blackButton = document.getElementById("button-black");
-    blackButton.addEventListener("click", function () {
-        currentColor = 0;
-    });
+    blackButton.addEventListener("click", colorButtonOnClick(0));
 
     const magentaButton = document.getElementById("button-magenta");
     magentaButton.addEventListener("click", function () {
-        currentColor = 1;
-    });
+        colorButtonOnClick(1);
+    })
 
     const cyanButton = document.getElementById("button-cyan");
     cyanButton.addEventListener("click", function () {
-        currentColor = 2;
-    });
+        colorButtonOnClick(2);
+    })
 
     const yellowButton = document.getElementById("button-yellow");
     yellowButton.addEventListener("click", function () {
-        currentColor = 3;
-    });
+        colorButtonOnClick(3);
+    })
 
     const redButton = document.getElementById("button-red");
     redButton.addEventListener("click", function () {
-        currentColor = 4;
-    });
+        colorButtonOnClick(4);
+    })
 
     const greenButton = document.getElementById("button-green");
     greenButton.addEventListener("click", function () {
-        currentColor = 5;
-    });
+        colorButtonOnClick(5);
+    })
 
     const blueButton = document.getElementById("button-blue");
     blueButton.addEventListener("click", function () {
-        currentColor = 6;
-    });
+        colorButtonOnClick(6);
+    })
 
     const whiteButton = document.getElementById("button-white");
     whiteButton.addEventListener("click", function () {
-        currentColor = 7;
-    });
+        colorButtonOnClick(7);
+    })
 
     const saveButton = document.getElementById("button-save");
     saveButton.addEventListener("click", saveCurrentCanvasAsJSON);
@@ -101,17 +121,17 @@ window.onload = function init() {
     const loadButton = document.getElementById("button-load");
     loadButton.addEventListener("click", loadCanvasFromJSON);
 
-// JavaScript
+    // JavaScript
 
-const colorButtons = document.querySelectorAll('.neat-button');
-const selectedColorSquare = document.querySelector('.selected-color');
+    const colorButtons = document.querySelectorAll('.neat-button');
+    const selectedColorSquare = document.querySelector('.selected-color');
 
-colorButtons.forEach(button => {
-    button.addEventListener('click', () => {
-        const colorStyle = getComputedStyle(button).backgroundColor;
-        selectedColorSquare.style.backgroundColor = colorStyle;
+    colorButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            const colorStyle = getComputedStyle(button).backgroundColor;
+            //selectedColorSquare.style.backgroundColor = colorStyle;
+        });
     });
-});
 
 
 
@@ -123,42 +143,42 @@ colorButtons.forEach(button => {
     gl.clearColor(1.0, 1.0, 1.0, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT);
 
-    for (let i = 0; i < 30; i++) {
-        // for every row
-        for (let j = 0; j < 30; j++) {
-            // for every column
+    // for (let i = 0; i < 30; i++) {
+    //     // for every row
+    //     for (let j = 0; j < 30; j++) {
+    //         // for every column
 
-            // Calculate the positions of the four vertices of each square
-            const x0 = ((i - 15) * 2.0) / 30;
-            const y0 = ((j - 15) * 2.0) / 30;
+    //         // Calculate the positions of the four vertices of each square
+    //         const x0 = ((i - 15) * 2.0) / 30;
+    //         const y0 = ((j - 15) * 2.0) / 30;
 
-            const x1 = x0 + 2.0 / 30;
-            const y1 = y0 + 2.0 / 30;
+    //         const x1 = x0 + 2.0 / 30;
+    //         const y1 = y0 + 2.0 / 30;
 
-            const x2 = (x0 + x1) / 2;
-            const y2 = (y0 + y1) / 2;
+    //         const x2 = (x0 + x1) / 2;
+    //         const y2 = (y0 + y1) / 2;
 
-            triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x0, y1, 0.0); // left triangle
-            triangleVertices.push(x0, y1, 0.0, x2, y2, 0.0, x1, y1, 0.0); // top triangle
-            triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x1, y0, 0.0); // bottom triangle
-            triangleVertices.push(x1, y0, 0.0, x2, y2, 0.0, x1, y1, 0.0); // right triangle
-        }
-    }
+    //         triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x0, y1, 0.0); // left triangle
+    //         triangleVertices.push(x0, y1, 0.0, x2, y2, 0.0, x1, y1, 0.0); // top triangle
+    //         triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x1, y0, 0.0); // bottom triangle
+    //         triangleVertices.push(x1, y0, 0.0, x2, y2, 0.0, x1, y1, 0.0); // right triangle
+    //     }
+    // }
 
-    triangleColors = [];
-    for (let i = 0; i < 900; i++) {
-        // for every square
-        for (let l = 0; l < 4; l++) {
-            // for every triangle
-            for (let k = 0; k < 3; k++) {
-                // for every vertex
-                
-                    const color = colors[7]; //white
-                    triangleColors.push(color);
-                
-            }
-        }
-    }
+    // triangleColors = [];
+    // for (let i = 0; i < 900; i++) {
+    //     // for every square
+    //     for (let l = 0; l < 4; l++) {
+    //         // for every triangle
+    //         for (let k = 0; k < 3; k++) {
+    //             // for every vertex
+
+    //                 const color = colors[7]; //white
+    //                 triangleColors.push(color);
+
+    //         }
+    //     }
+    // }
     // Get the attribute location and enable it
     // push the initial state to the gridStates array
     const state = {
@@ -198,9 +218,9 @@ colorButtons.forEach(button => {
 
     cellState = new Array(30)
         .fill(null)
-        .map(() => new Array(30).fill(null).map(() => new Array(4).fill(false)));    
+        .map(() => new Array(30).fill(null).map(() => new Array(4).fill(false)));
 
-    
+    updateCurrentActionAndColor();
 
     canvas.addEventListener("mousedown", onMouseDown);
     canvas.addEventListener("mouseup", onMouseUp);
@@ -235,16 +255,16 @@ function onMouseUp(event) {
 function findTriangle(event) {
     const rect = canvas.getBoundingClientRect();
 
-    // console.log("Client X: ", event.clientX);
-    // console.log("Client Y: ", event.clientY);
-    // console.log("Rect Left: ", rect.left);
-    // console.log("Rect Bottom: ", rect.bottom);
+    console.log("Client X: ", event.clientX);
+    console.log("Client Y: ", event.clientY);
+    console.log("Rect Left: ", rect.left);
+    console.log("Rect Bottom: ", rect.bottom);
 
     const mouseX = event.clientX - rect.left;
     const mouseY = event.clientY - rect.top + 30;
 
-    // console.log("Mouse X: ", mouseX);
-    // console.log("Mouse Y: ", mouseY);
+    console.log("Mouse X: ", mouseX);
+    console.log("Mouse Y: ", mouseY);
 
     const cellSize = canvas.width / 30;
 
@@ -274,7 +294,6 @@ function findTriangle(event) {
 
     return { triangle, row, col };
 }
-
 function onMouseMove(event) {
     if (!isMouseDown) {
         return;
@@ -283,17 +302,78 @@ function onMouseMove(event) {
     const { triangle, row, col } = findTriangle(event);
     const cellSize = canvas.width / 30;
 
-    //set the values inside the triangleColors array to the current color
-    //only set the corresponding triangle's color
-    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3] = colors[currentColor];
-    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 1] = colors[currentColor];
-    triangleColors[col * 360 + (30 - row) * 12 + triangle * 3 + 2] = colors[currentColor];
+    const cellKey = `${row}-${col}-${triangle}`;
+
+    // Check if the triangle already exists in the pushedTriangles map
+    if (!pushedTriangles.includes(cellKey)) {
+        // This triangle hasn't been pushed yet, so we push it now
+        pushedTriangles.push(cellKey);
+        console.log("PUSHED TRIANGLES: ", pushedTriangles);
+
+        const x0 = ((col - 15) * 2.0) / 30;
+        const y0 = ((15 - row) * 2.0) / 30;
+
+        const x1 = x0 + 2.0 / 30;
+        const y1 = y0 + 2.0 / 30;
+
+        const x2 = (x0 + x1) / 2;
+        const y2 = (y0 + y1) / 2;
+
+        if (drawing) {
+            // Push the position vertices
+            if (triangle == 0) {
+                triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x0, y1, 0.0); // left triangle
+            } else if (triangle == 1) {
+                triangleVertices.push(x0, y1, 0.0, x2, y2, 0.0, x1, y1, 0.0); // top triangle
+            } else if (triangle == 2) {
+                triangleVertices.push(x0, y0, 0.0, x2, y2, 0.0, x1, y0, 0.0); // bottom triangle
+            } else if (triangle == 3) {
+                triangleVertices.push(x1, y0, 0.0, x2, y2, 0.0, x1, y1, 0.0); // right triangle
+            }
+
+            // Push the color for the triangle
+            for (let i = 0; i < 3; i++) {
+                triangleColors.push(colors[currentColor]);
+            }
+        }
+
+
+
+    } else {
+        //get the triangle index from the pushed triangles
+        
+        
+        const triangleIndex = pushedTriangles.indexOf(cellKey) * 3;
+        console.log("Triangle Index: ", triangleIndex);
+        if (drawing) {
+            //Get the index of triangle by its cell key
+            
+            //change the color from the color array by the index
+            triangleColors[triangleIndex] = colors[currentColor];
+            triangleColors[triangleIndex + 1] = colors[currentColor];
+            triangleColors[triangleIndex + 2] = colors[currentColor];
+
+            console.log("Triangle Colors: ", triangleColors);
+
+        } else if (erasing) {
+            //Get the index of triangle by its cell key  
+
+            if (pushedTriangles.includes(cellKey)) {
+            //remove the corresponding position vertices with splice
+            triangleVertices.splice(triangleIndex * 3, 9);
+
+            //remove the corresponding color with splice
+            triangleColors.splice(triangleIndex, 3);
+            }
+
+        }
+
+
+    }
 
     console.log(
         `Mouse is in the ${triangle} triangle of square [${row}, ${col}].`
     );
-
-    
 
     redrawGrid(true);
 }
@@ -314,9 +394,14 @@ function render() {
 
 function redrawGrid(isNewState) {
     console.log("REDRAWING GRID");
-    //console.log("Triangle Colors: ", triangleColors);
-    //redraw by the new triangleColors
-    //gl.clear(gl.COLOR_BUFFER_BIT);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
+
+    triPositions = gl.getAttribLocation(program, "v_position");
+    gl.vertexAttribPointer(triPositions, 3, gl.FLOAT, false, 0, 0);
+    gl.enableVertexAttribArray(triPositions);
+
 
     gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
     gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
@@ -331,7 +416,7 @@ function redrawGrid(isNewState) {
 //saves the current position and color arrays to an external file.
 function saveCurrentCanvasAsJSON() {
     console.log("SAVING CANVAS as JSON");
-    
+
     const currentState = {
         colors: triangleColors.slice(),
         positions: triangleVertices.slice(),
@@ -363,6 +448,13 @@ function loadCanvasFromJSON() {
             triangleColors = state.colors;
             triangleVertices = state.positions;
 
+            gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
+
+            triPositions = gl.getAttribLocation(program, "v_position");
+            gl.vertexAttribPointer(triPositions, 3, gl.FLOAT, false, 0, 0);
+            gl.enableVertexAttribArray(triPositions);
+
             gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
             gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
 
@@ -385,11 +477,15 @@ function undo() {
 
         // Copy the colors and positions from gridStates[stateIndex]
         var newState = gridStates[stateIndex];
-        
-        triangleColors = newState.colors.slice();      
+
+        triangleColors = newState.colors.slice();
+        triangleVertices = newState.positions.slice();
 
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
 
         console.log("Grid States: ", gridStates);
         console.log("State Index: ", stateIndex);
@@ -412,9 +508,12 @@ function redo() {
         // Copy the colors and positions from gridStates[stateIndex]
         var newState = gridStates[stateIndex];
         triangleColors = newState.colors.slice();
-        triangleVertices = newState.positions;
+        triangleVertices = newState.positions.slice();
 
         console.log("Triangle Colors: ", triangleColors);
+
+        gl.bindBuffer(gl.ARRAY_BUFFER, trianglePositionBuffer);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(triangleVertices), gl.STATIC_DRAW);
 
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
@@ -433,3 +532,36 @@ function redo() {
     }
 }
 
+function updateCurrentActionAndColor() {
+    const actionElement = document.getElementById("action");
+    const colorNameElement = document.getElementById("color-name");
+
+    if (drawing) {
+        actionElement.textContent = "Drawing";
+    } else if (erasing) {
+        actionElement.textContent = "Erasing";
+        colorNameElement.textContent = "Eraser";
+
+    }
+    colorNameElement.textContent = getColorName(currentColor);
+}
+
+// Function to get the color name based on the color index
+function getColorName(index) {
+    const colorNames = [
+        "Black",
+        "Magenta",
+        "Cyan",
+        "Yellow",
+        "Red",
+        "Green",
+        "Blue",
+        "White",
+    ];
+    return colorNames[index];
+}
+
+function colorButtonOnClick(index) {
+    currentColor = index;
+    updateCurrentActionAndColor();
+}
