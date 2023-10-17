@@ -396,6 +396,8 @@ function undo() {
         console.log("Grid States Length: ", gridStates.length);
 
         render();
+    } else {
+        alert("NO STATES TO UNDO!");
     }
 }
 
@@ -426,6 +428,8 @@ function redo() {
         console.log("Grid States Length: ", gridStates.length);
 
         render();
+    } else {
+        alert("NO STATES TO REDO!");
     }
 }
 
