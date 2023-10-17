@@ -78,7 +78,9 @@ window.onload = function init() {
 
     //handle the color buttons.
     const blackButton = document.getElementById("button-black");
-    blackButton.addEventListener("click", colorButtonOnClick(0));
+    blackButton.addEventListener("click", function () {
+        colorButtonOnClick(0);
+    })
 
     const magentaButton = document.getElementById("button-magenta");
     magentaButton.addEventListener("click", function () {
@@ -184,6 +186,7 @@ window.onload = function init() {
     const state = {
         colors: triangleColors.slice(),
         positions: triangleVertices.slice(),
+        cellState: pushedTriangles.slice()
     };
 
     gridStates.push(state);
@@ -238,6 +241,7 @@ function onMouseUp(event) {
     const state = {
         colors: triangleColors.slice(),
         positions: triangleVertices.slice(),
+        cellState: pushedTriangles.slice()
     };
 
     // get rid of the forward history of strokes by shortening the array
@@ -366,6 +370,9 @@ function onMouseMove(event) {
             triangleColors.splice(triangleIndex, 3);
             }
 
+            //remove the cell key from the pushedTriangles
+            pushedTriangles.splice(triangleIndex / 3, 1);
+
         }
 
 
@@ -420,6 +427,7 @@ function saveCurrentCanvasAsJSON() {
     const currentState = {
         colors: triangleColors.slice(),
         positions: triangleVertices.slice(),
+        cellState: pushedTriangles.slice()
     };
 
     const json = JSON.stringify(currentState);
@@ -480,6 +488,7 @@ function undo() {
 
         triangleColors = newState.colors.slice();
         triangleVertices = newState.positions.slice();
+        pushedTriangles = newState.cellState.slice();
 
         gl.bindBuffer(gl.ARRAY_BUFFER, triangleColorBuffer);
         gl.bufferData(gl.ARRAY_BUFFER, flatten(triangleColors), gl.STATIC_DRAW);
@@ -507,8 +516,10 @@ function redo() {
 
         // Copy the colors and positions from gridStates[stateIndex]
         var newState = gridStates[stateIndex];
+        
         triangleColors = newState.colors.slice();
         triangleVertices = newState.positions.slice();
+        pushedTriangles = newState.cellState.slice();
 
         console.log("Triangle Colors: ", triangleColors);
 
@@ -564,4 +575,6 @@ function getColorName(index) {
 function colorButtonOnClick(index) {
     currentColor = index;
     updateCurrentActionAndColor();
+    drawing = true;
+    erasing = false;
 }
