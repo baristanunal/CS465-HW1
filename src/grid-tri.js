@@ -203,8 +203,6 @@ colorButtons.forEach(button => {
     canvas.addEventListener("mousedown", onMouseDown);
     canvas.addEventListener("mouseup", onMouseUp);
     canvas.addEventListener("mousemove", onMouseMove);
-
-    //   render();
 };
 
 function onMouseDown(event) {
@@ -231,16 +229,16 @@ function onMouseUp(event) {
 function findTriangle(event) {
     const rect = canvas.getBoundingClientRect();
 
-    console.log("Client X: ", event.clientX);
-    console.log("Client Y: ", event.clientY);
-    console.log("Rect Left: ", rect.left);
-    console.log("Rect Bottom: ", rect.bottom);
+    // console.log("Client X: ", event.clientX);
+    // console.log("Client Y: ", event.clientY);
+    // console.log("Rect Left: ", rect.left);
+    // console.log("Rect Bottom: ", rect.bottom);
 
     const mouseX = event.clientX - rect.left;
     const mouseY = event.clientY - rect.top + 30;
 
-    console.log("Mouse X: ", mouseX);
-    console.log("Mouse Y: ", mouseY);
+    // console.log("Mouse X: ", mouseX);
+    // console.log("Mouse Y: ", mouseY);
 
     const cellSize = canvas.width / 30;
 
